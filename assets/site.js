@@ -195,13 +195,8 @@
 (function () {
   var body = document.querySelector(".cs2-body");
   if (!body) return;
-  // Each case study gets its own progress line: a sprout for Wildlight, a running stitch for Sewjo.
-  var path = location.pathname;
-  var theme = /\/accenture\//.test(path) ? "sprout" : /\/sewjo/.test(path) ? "stitch" : "";
-  if (theme) document.documentElement.classList.add("rp-" + theme);
   var bar = document.createElement("div");
   bar.className = "cs2-progress"; bar.setAttribute("aria-hidden", "true");
-  if (theme) bar.innerHTML = '<span class="rp-tip"></span>';
   var clientBar = document.querySelector(".client-bar");
   (clientBar || document.body).appendChild(bar);
   var head = document.querySelector(".cs2-head");
@@ -212,7 +207,6 @@
     var total = r.height - window.innerHeight;
     var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
     root.style.setProperty("--read", p.toFixed(4));
-    if (theme) root.classList.toggle("rp-done", p > 0.985);
     if (clientBar && head) clientBar.classList.toggle("is-on", head.getBoundingClientRect().bottom < 0);
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
@@ -661,4 +655,31 @@
   }
   render();
   setInterval(render, 30000);
+})();
+
+// Sections menu for screens without the side contents list (under 1240px wide).
+// A small "Sections" button rides in the pinned top bar; it opens the same list, with the current section marked.
+(function () {
+  var toc = document.querySelector(".cs2-toc"), bar = document.querySelector(".client-bar");
+  if (!toc || !bar) return;
+  var wrap = document.createElement("div");
+  wrap.className = "cs2-sections";
+  wrap.innerHTML = '<button type="button" class="cs2-sections-btn" aria-expanded="false" aria-controls="cs2-sections-panel">Sections<span aria-hidden="true">▾</span></button>' +
+    '<nav class="cs2-sections-panel" id="cs2-sections-panel" aria-label="On this page" hidden></nav>';
+  document.body.appendChild(wrap);
+  var btn = wrap.querySelector("button"), panel = wrap.querySelector("nav");
+  var back = toc.querySelector(".cs2-back"), list = toc.querySelector("ol");
+  panel.innerHTML = (list ? list.outerHTML : "") + (back ? '<a class="cs2-sections-all" href="' + back.getAttribute("href") + '">← All work</a>' : "");
+  var src = toc.querySelectorAll("ol a"), dst = panel.querySelectorAll("ol a");
+  function sync() { src.forEach(function (a, i) { if (dst[i]) dst[i].classList.toggle("is-active", a.classList.contains("is-active")); if (dst[i]) dst[i].setAttribute("aria-current", a.classList.contains("is-active") ? "true" : "false"); }); }
+  function open() { sync(); panel.hidden = false; btn.setAttribute("aria-expanded", "true"); var cur = panel.querySelector(".is-active") || panel.querySelector("a"); if (cur) cur.focus({ preventScroll: true }); }
+  function close(focusBtn) { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus({ preventScroll: true }); }
+  btn.addEventListener("click", function () { panel.hidden ? open() : close(); });
+  panel.addEventListener("click", function (e) { if (e.target.closest("a")) close(); });
+  document.addEventListener("click", function (e) { if (!panel.hidden && !wrap.contains(e.target)) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) close(true); });
+  // Show the button only while the top bar is pinned (after the title), so the page opens clean
+  function vis() { var on = bar.classList.contains("is-on"); wrap.classList.toggle("is-on", on); if (!on && !panel.hidden) close(); }
+  new MutationObserver(vis).observe(bar, { attributes: true, attributeFilter: ["class"] });
+  vis();
 })();
