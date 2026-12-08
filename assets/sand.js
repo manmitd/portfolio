@@ -245,7 +245,7 @@
   if (!hero || !document.documentElement.classList.contains("is-winter")) return;
   try { if (sessionStorage.getItem("snowNote")) return; sessionStorage.setItem("snowNote", "1"); } catch (e) {}
   var now = new Date(), m = now.getMonth(), d = now.getDate();
-  var main = "It barely snows in Vancouver, so it snows here instead.";
+  var main = "It barely snows here, so I brought some on screen instead.";
   var extra = m === 11 ? "Happy holidays ❄" : (m === 0 && d <= 7) ? "Happy new year ❄" : "";
   if (!extra) main += " ❄";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
