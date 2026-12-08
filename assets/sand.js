@@ -238,3 +238,45 @@
   function later() { whenSpark(function () { if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 600 }); else setTimeout(start, 200); }); }
   if (document.readyState === "complete") later(); else window.addEventListener("load", later);
 })();
+
+// Winter note: once per visit, a short line types out at the bottom of the hero, stays a moment, then fades away.
+(function () {
+  var hero = document.querySelector(".hero");
+  if (!hero || !document.documentElement.classList.contains("is-winter")) return;
+  try { if (sessionStorage.getItem("snowNote")) return; sessionStorage.setItem("snowNote", "1"); } catch (e) {}
+  var now = new Date(), m = now.getMonth(), d = now.getDate();
+  var main = "It barely snows in Vancouver, so it snows here instead.";
+  var extra = m === 11 ? "Happy holidays ❄" : (m === 0 && d <= 7) ? "Happy new year ❄" : "";
+  if (!extra) main += " ❄";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var note = document.createElement("p");
+  note.className = "snow-note";
+  note.innerHTML = '<span class="visually-hidden"></span><span aria-hidden="true"><span class="sn-1"></span><br class="sn-br"><span class="sn-2"></span><span class="sn-caret"></span></span>';
+  note.setAttribute("role", "status");
+  hero.appendChild(note);
+  var l1 = note.querySelector(".sn-1"), l2 = note.querySelector(".sn-2"), sr = note.querySelector(".visually-hidden");
+
+  function fadeAway(after) {
+    setTimeout(function () {
+      note.classList.add("is-out");
+      setTimeout(function () { note.remove(); }, 900);
+    }, after);
+  }
+  function start() {
+    if (hero.getBoundingClientRect().bottom < window.innerHeight * 0.5) { note.remove(); return; }   // already scrolled away
+    sr.textContent = main + (extra ? " " + extra : "");
+    note.classList.add("is-on");
+    if (reduce) { l1.textContent = main; l2.textContent = extra; if (extra) note.classList.add("has-2"); note.classList.add("is-done"); fadeAway(5200); return; }
+    var full = [main, extra], line = 0, i = 0;
+    var t = setInterval(function () {
+      var target = line === 0 ? l1 : l2, text = full[line];
+      i++; target.textContent = text.slice(0, i);
+      if (i >= text.length) {
+        if (line === 0 && extra) { line = 1; i = 0; note.classList.add("has-2"); return; }
+        clearInterval(t); note.classList.add("is-done"); fadeAway(4200);
+      }
+    }, 34);
+  }
+  setTimeout(start, 3200);   // after the snow has settled into its first shape
+})();
