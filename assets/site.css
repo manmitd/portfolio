@@ -1628,3 +1628,20 @@ body:has(main.cs2) .nav-pill { display: none; }
 @media (min-width: 1240px) { .cs2-sections { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cs2-sections, .cs2-sections-btn span { transition: none; } }
 html.ask-docked .cs2-sections { right: calc(432px + 0.75rem); }
+
+/* Winter note at the bottom of the hero: types out, then fades away */
+.snow-note {
+  position: absolute; left: 50%; bottom: 1.4rem; z-index: 3; transform: translateX(-50%);
+  width: max-content; max-width: min(92vw, 40rem); margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--f-mono, "DM Mono", monospace); font-size: 0.8125rem; line-height: 1.6; letter-spacing: 0.02em; color: var(--ink-soft);
+  opacity: 0; transition: opacity 0.8s ease;
+}
+.snow-note.is-on { opacity: 1; }
+.snow-note.is-out { opacity: 0; }
+.snow-note .sn-br { display: none; }
+.snow-note.has-2 .sn-br { display: inline; }
+.snow-note .sn-caret { display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; opacity: 0.6; }
+.snow-note.is-done .sn-caret { display: none; }
+@media (max-width: 600px) { .snow-note { bottom: 0.9rem; font-size: 0.75rem; text-wrap: balance; } }
+/* On narrower screens the details sit right at the bottom of the hero, so leave room for the note in winter */
+@media (max-width: 900px) { html.is-winter .sand-inner { padding-bottom: 5.5rem; } }
